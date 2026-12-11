@@ -9,7 +9,7 @@ const STR = Object.freeze({
 
   epub: {
     noFile: 'لم يتم اختيار ملف',
-    notEpub: 'الملف المحدد ليس بصيغة EPUB.',
+    notSupported: 'الملف المحدد ليس بصيغة EPUB أو DOCX.',
     notImage: 'الرجاء اختيار صورة بصيغة JPG أو PNG.',
     selectFirst: 'الرجاء اختيار ملف EPUB أولاً.',
     currentCover: 'الغلاف الحالي',
@@ -43,6 +43,18 @@ const STR = Object.freeze({
       'Noto Naskh Arabic': 'نوتو نسخ (Google)',
       'Aref Ruqaa': 'عارف رقعة (Google)',
     },
+  },
+
+  docx: {
+    converting: 'جارٍ تحويل ملف DOCX إلى EPUB…',
+    converted: (chapters, images) =>
+      `تم تحويل ملف DOCX إلى EPUB (${chapters} ملف محتوى${images ? `، ${images} صورة` : ''}). اضبط التعديلات ثم اضغط على زر التنفيذ.`,
+    failure: (msg) => `تعذّر تحويل ملف DOCX: ${msg}`,
+    errLibrary: 'تعذّر تحميل مكتبة التحويل (mammoth.browser.min.js). تأكد من وجودها في المجلد نفسه.',
+    errRead: 'تعذّرت قراءة الملف. تأكد من أنه مستند Word صالح بصيغة DOCX (وليس DOC القديم).',
+    errEmpty: 'ملف DOCX لا يحتوي على نص أو صور.',
+    tocTitleAr: 'الفهرس',
+    tocTitleEn: 'Contents',
   },
 
   cleaner: {

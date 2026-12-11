@@ -64,6 +64,9 @@ const state = {
   newCoverUrl: null,
   fontUrl: null,
   metaToken: 0,
+  sourceEpub: null,
+  sourceName: '',
+  sourceToken: 0,
 };
 
 /* ---------- Generic helpers ---------- */
@@ -112,7 +115,7 @@ function extOf(name) {
 }
 
 function stripEpubExt(name) {
-  return name.replace(/\.(epub|zip)$/i, '');
+  return name.replace(/\.(epub|zip|docx)$/i, '');
 }
 
 function sanitizeId(value) {
@@ -590,33 +593,84 @@ async function loadBookInfo(file) {
   }
 }
 
+function bookKind(file) {
+  if (/\.epub$/i.test(file.name)) return 'epub';
+  if (/\.docx$/i.test(file.name)) return 'docx';
+  return null;
+}
+
+function rejectBook() {
+  state.sourceToken += 1;
+  state.sourceEpub = null;
+  state.sourceName = '';
+  els.epubFile.value = '';
+  els.epubName.textContent = '';
+  els.epubDrop.classList.remove('has-file');
+  els.processBtn.disabled = true;
+  hideProgress();
+  resetBookInfo();
+  UI.toast(STR.epub.notSupported, 'error');
+}
+
+// A DOCX is converted to an EPUB right away; from then on it is handled exactly like an uploaded EPUB.
+function convertDocx(file, token) {
+  setStatus(STR.docx.converting, 'info');
+  setProgress(3);
+
+  DocxToEpub.convert(file, (percent) => {
+    if (token === state.sourceToken) setProgress(percent);
+  })
+    .then(({ blob, info }) => {
+      if (token !== state.sourceToken) return;
+      state.sourceEpub = blob;
+      els.processBtn.disabled = false;
+      hideProgress();
+      setStatus(STR.docx.converted(info.chapters, info.images), 'success');
+      loadBookInfo(blob);
+    })
+    .catch((error) => {
+      if (token !== state.sourceToken) return;
+      console.error(error);
+      hideProgress();
+      setStatus(STR.docx.failure(error.message), 'error');
+    });
+}
+
 function handleEpubFiles(files) {
   const file = files[0];
   clearStatus();
   if (!file) return;
 
-  if (!/\.epub$/i.test(file.name)) {
-    els.epubFile.value = '';
-    els.epubName.textContent = '';
-    els.epubDrop.classList.remove('has-file');
-    els.processBtn.disabled = true;
-    resetBookInfo();
-    UI.toast(STR.epub.notEpub, 'error');
+  const kind = bookKind(file);
+  if (!kind) {
+    rejectBook();
     return;
   }
 
+  const token = ++state.sourceToken;
+  state.sourceEpub = null;
+  state.sourceName = file.name;
+
   els.epubName.textContent = `${file.name} · ${UI.formatBytes(file.size)}`;
   els.epubDrop.classList.add('has-file');
-  els.processBtn.disabled = false;
   resetBookInfo();
-  loadBookInfo(file);
+
+  if (kind === 'epub') {
+    state.sourceEpub = file;
+    els.processBtn.disabled = false;
+    loadBookInfo(file);
+    return;
+  }
+
+  els.processBtn.disabled = true;
+  convertDocx(file, token);
 }
 
 /* ---------- Main processing ---------- */
 
 async function processEpub() {
-  const epubFile = els.epubFile.files[0];
-  if (!epubFile) {
+  const source = state.sourceEpub;
+  if (!source) {
     setStatus(STR.epub.selectFirst, 'error');
     return;
   }
@@ -637,7 +691,7 @@ async function processEpub() {
   try {
     if (state.font.loading) await state.font.loading;
 
-    const pkg = await openPackage(epubFile);
+    const pkg = await openPackage(source);
 
     setDcValue(pkg, 'title', options.title);
     setDcValue(pkg, 'creator', options.author, { role: 'aut' });
@@ -679,7 +733,7 @@ async function processEpub() {
       (meta) => setProgress(60 + meta.percent * 0.4)
     );
 
-    UI.downloadBlob(blob, `${stripEpubExt(epubFile.name)}.epub`);
+    UI.downloadBlob(blob, `${stripEpubExt(state.sourceName)}.epub`);
     setProgress(100);
     setStatus(STR.epub.success, 'success');
   } catch (error) {

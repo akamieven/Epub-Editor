@@ -30,7 +30,7 @@
   <main class="page">
     <section class="hero">
       <h1>محرر بيانات EPUB</h1>
-      <p>عدّل بيانات الكتاب وغلافه واتجاه نصه وخطوطه مباشرةً في المتصفح، وتتم المعالجة محليًا دون رفع أي ملف.</p>
+      <p>عدّل بيانات الكتاب وغلافه واتجاه نصه وخطوطه مباشرةً في المتصفح. يمكنك أيضًا رفع ملف Word (DOCX) ليُحوَّل تلقائيًا إلى EPUB، وتتم المعالجة محليًا دون رفع أي ملف.</p>
     </section>
 
     <section class="card glass">
@@ -39,11 +39,12 @@
         <h2>ملف الكتاب</h2>
       </header>
       <label class="dropzone" id="epubDrop">
-        <input type="file" id="epubFile" accept=".epub,application/epub+zip">
+        <input type="file" id="epubFile" accept=".epub,.docx,application/epub+zip,application/vnd.openxmlformats-officedocument.wordprocessingml.document">
         <svg class="icon icon-lg" aria-hidden="true"><use href="#i-upload"/></svg>
-        <strong>اسحب ملف EPUB هنا أو اضغط للاختيار</strong>
+        <strong>اسحب ملف EPUB أو DOCX هنا أو اضغط للاختيار</strong>
         <span class="file-name" id="epubName"></span>
       </label>
+      <p class="note">عند اختيار ملف DOCX يُحوَّل تلقائيًا إلى EPUB (مع الصور والجداول والفصول والفهرس)، ثم تُطبَّق عليه التعديلات أدناه بالطريقة نفسها.</p>
     </section>
 
     <section class="card glass">
@@ -160,6 +161,8 @@
   </main>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="mammoth.browser.min.js"></script>
+  <script src="docx.js"></script>
   <script src="epub.js"></script>
 </body>
 </html>
