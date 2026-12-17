@@ -41,6 +41,7 @@ const els = {
   title: $('bookTitle'),
   author: $('bookAuthor'),
   language: $('bookLanguage'),
+  fileName: $('bookFileName'),
   coverFile: $('coverFile'),
   coverDrop: $('coverDrop'),
   coverName: $('coverName'),
@@ -120,6 +121,17 @@ function extOf(name) {
 
 function stripEpubExt(name) {
   return name.replace(/\.(epub|zip|docx)$/i, '');
+}
+
+// Turns the typed file name into a safe download name (no illegal characters, no extension, no trailing dots).
+function cleanFileName(value) {
+  return value
+    .replace(/[\\/:*?"<>|\u0000-\u001f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .replace(/\.(epub|zip|docx)$/i, '')
+    .trim()
+    .replace(/^\.+|\.+$/g, '')
+    .trim();
 }
 
 function sanitizeId(value) {
@@ -564,7 +576,7 @@ function handleCoverFiles(files) {
 function resetBookInfo() {
   state.metaToken += 1;
   revokeUrl('currentCoverUrl');
-  [els.title, els.author, els.language].forEach((input) => {
+  [els.title, els.author, els.language, els.fileName].forEach((input) => {
     input.placeholder = input.dataset.placeholder;
   });
   if (!state.newCoverUrl) showCoverPreview('', '');
@@ -658,6 +670,7 @@ function handleEpubFiles(files) {
   els.epubName.textContent = `${file.name} · ${UI.formatBytes(file.size)}`;
   els.epubDrop.classList.add('has-file');
   resetBookInfo();
+  els.fileName.placeholder = stripEpubExt(file.name);
 
   if (kind === 'epub') {
     state.sourceEpub = file;
@@ -737,7 +750,8 @@ async function processEpub() {
       (meta) => setProgress(60 + meta.percent * 0.4)
     );
 
-    UI.downloadBlob(blob, `${stripEpubExt(state.sourceName)}.epub`);
+    const outName = cleanFileName(els.fileName.value) || stripEpubExt(state.sourceName);
+    UI.downloadBlob(blob, `${outName}.epub`);
     setProgress(100);
     setStatus(STR.epub.success, 'success');
   } catch (error) {

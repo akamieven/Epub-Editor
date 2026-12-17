@@ -17,10 +17,6 @@
       <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-book"/></svg></span>
       <span class="brand-text">أدوات الكتب</span>
     </a>
-    <nav class="tabs" aria-label="الأدوات">
-      <a class="tab is-active" href="index.html" aria-current="page">محرر EPUB</a>
-      <a class="tab" href="TXTCLEANER.html">منظّف TXT</a>
-    </nav>
     <button class="icon-btn theme-toggle" type="button" data-theme-toggle>
       <svg class="icon i-moon" aria-hidden="true"><use href="#i-moon"/></svg>
       <svg class="icon i-sun" aria-hidden="true"><use href="#i-sun"/></svg>
@@ -75,7 +71,11 @@
           </datalist>
         </div>
       </div>
-      <p class="note">تغيير اللغة ضروري لتفعيل الخط العربي المستورد في الكتاب ولحلّ بعض مشكلات اتجاه النص. القيم الحالية للكتاب تظهر داخل الحقول بعد اختياره.</p>
+      <div class="field">
+        <label for="bookFileName">اسم الملف</label>
+        <input type="text" id="bookFileName" data-placeholder="اسم الملف الجديد" placeholder="اسم الملف الجديد" autocomplete="off">
+      </div>
+      <p class="note">تغيير اللغة ضروري لتفعيل الخط العربي المستورد في الكتاب ولحلّ بعض مشكلات اتجاه النص. القيم الحالية للكتاب تظهر داخل الحقول بعد اختياره. اتركْ حقل «اسم الملف» فارغًا للإبقاء على الاسم الأصلي (لا حاجة لكتابة الامتداد .epub).</p>
     </section>
 
     <section class="card glass">
