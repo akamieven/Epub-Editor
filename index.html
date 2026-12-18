@@ -26,7 +26,7 @@
   <main class="page">
     <section class="hero">
       <h1>محرر بيانات EPUB</h1>
-      <p>عدّل بيانات الكتاب وغلافه واتجاه نصه وخطوطه مباشرةً في المتصفح. يمكنك أيضًا رفع ملف Word (DOCX) ليُحوَّل تلقائيًا إلى EPUB، وتتم المعالجة محليًا دون رفع أي ملف.</p>
+      <p>عدّل بيانات الكتاب وغلافه واتجاه نصه وخطوطه مباشرةً في المتصفح. يمكنك أيضًا رفع ملف Word (DOCX) ليُحوَّل إلى EPUB، أو تحويل الكتاب إلى ملف Word (DOCX)، وتتم المعالجة محليًا دون رفع أي ملف.</p>
     </section>
 
     <section class="card glass">
@@ -40,7 +40,7 @@
         <strong>اسحب ملف EPUB أو DOCX هنا أو اضغط للاختيار</strong>
         <span class="file-name" id="epubName"></span>
       </label>
-      <p class="note">عند اختيار ملف DOCX يُحوَّل تلقائيًا إلى EPUB (مع الصور والجداول والفصول والفهرس)، ثم تُطبَّق عليه التعديلات أدناه بالطريقة نفسها.</p>
+      <p class="note">عند اختيار ملف DOCX يُحوَّل تلقائيًا إلى EPUB (مع الصور والجداول والفصول والفهرس)، ثم تُطبَّق عليه التعديلات أدناه بالطريقة نفسها. وفي الخطوة 6 يمكنك اختيار صيغة الملف الناتج: EPUB أو Word (DOCX).</p>
     </section>
 
     <section class="card glass">
@@ -150,6 +150,18 @@
       <p class="note">خطوط Google لا تُضمَّن داخل الكتاب، وتحتاج إلى اتصال بالإنترنت أثناء القراءة. الخطوط المحلية والخارجية تُضمَّن داخل الملف.</p>
     </section>
 
+    <section class="card glass">
+      <header class="card-head">
+        <span class="step-no">6</span>
+        <h2>صيغة الملف الناتج</h2>
+      </header>
+      <div class="segmented" role="radiogroup" aria-label="صيغة الملف الناتج">
+        <label><input type="radio" name="outputFormat" value="epub" checked><span>EPUB</span></label>
+        <label><input type="radio" name="outputFormat" value="docx"><span>Word (DOCX)</span></label>
+      </div>
+      <p class="note" id="outputNote"></p>
+    </section>
+
     <section class="card glass actions">
       <button class="btn btn-primary btn-lg btn-block" type="button" id="processBtn" disabled>
         <svg class="icon" aria-hidden="true"><use href="#i-sparkles"/></svg>
@@ -163,6 +175,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="mammoth.browser.min.js"></script>
   <script src="docx.js"></script>
+  <script src="epub-to-docx.js"></script>
   <script src="epub.js"></script>
 </body>
 </html>

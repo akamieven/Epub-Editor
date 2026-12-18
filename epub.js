@@ -56,6 +56,7 @@ const els = {
   fontPreview: $('fontPreview'),
   sampleAr: $('sampleAr'),
   sampleEn: $('sampleEn'),
+  outputNote: $('outputNote'),
   processBtn: $('processBtn'),
   processLabel: $('processLabel'),
   progress: $('progress'),
@@ -683,6 +684,24 @@ function handleEpubFiles(files) {
   convertDocx(file, token);
 }
 
+/* ---------- Output format ---------- */
+
+function outputFormat() {
+  const checked = document.querySelector('input[name="outputFormat"]:checked');
+  return checked ? checked.value : 'epub';
+}
+
+function idleLabel() {
+  return outputFormat() === 'docx' ? STR.docxOut.btnIdle : STR.epub.btnIdle;
+}
+
+function refreshOutputFormat() {
+  els.outputNote.textContent = outputFormat() === 'docx' ? STR.docxOut.noteDocx : STR.docxOut.noteEpub;
+  if (!els.processBtn.disabled || els.processLabel.textContent !== STR.epub.btnBusy) {
+    els.processLabel.textContent = idleLabel();
+  }
+}
+
 /* ---------- Main processing ---------- */
 
 async function processEpub() {
@@ -709,6 +728,20 @@ async function processEpub() {
     if (state.font.loading) await state.font.loading;
 
     const pkg = await openPackage(source);
+
+    if (outputFormat() === 'docx') {
+      setStatus(STR.docxOut.converting, 'info');
+      const { blob, info } = await EpubToDocx.convert(
+        pkg,
+        { ...options, font: state.font },
+        (percent) => setProgress(Math.max(3, percent))
+      );
+      const docxName = cleanFileName(els.fileName.value) || stripEpubExt(state.sourceName);
+      UI.downloadBlob(blob, `${docxName}.docx`);
+      setProgress(100);
+      setStatus(info.warnings.length ? STR.docxOut.successWarn(info.warnings) : STR.docxOut.success, 'success');
+      return;
+    }
 
     setDcValue(pkg, 'title', options.title);
     setDcValue(pkg, 'creator', options.author, { role: 'aut' });
@@ -759,7 +792,7 @@ async function processEpub() {
     setStatus(STR.epub.failure(error.message), 'error');
     hideProgress();
   } finally {
-    els.processLabel.textContent = STR.epub.btnIdle;
+    els.processLabel.textContent = idleLabel();
     els.processBtn.disabled = false;
     setTimeout(hideProgress, 1800);
   }
@@ -778,3 +811,5 @@ UI.setupDropzone(els.fontDrop, els.fontFile, (files) => {
 els.fontSelect.addEventListener('change', () => selectListFont(els.fontSelect.value));
 els.coverClear.addEventListener('click', clearNewCover);
 els.processBtn.addEventListener('click', processEpub);
+document.querySelectorAll('input[name="outputFormat"]').forEach((radio) => radio.addEventListener('change', refreshOutputFormat));
+refreshOutputFormat();
